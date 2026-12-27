@@ -1,0 +1,20 @@
+Options :
+  -start <path>    a cartridge (.nes, or a .zip with one in it) on the storage
+  -load <file>     one from the PC
+  -region <r>      auto (as the cartridge says), ntsc, pal or dendy
+  -shape <n>       pixels : 0 square, 1 as wide as a television's, 2 all the display's width
+  -edges           hide the 8 rows at the top and at the bottom, as most televisions do
+  -sprites         show all the sprites in a line, not only 8
+  -four            the adapter for four players
+  -turbo           as fast as it can go
+  -speed <n>       run at n times the speed, 1-16 ; 0 is flat out
+  -frames <n>      run for n frames, then close
+  -press <text>    hold the pads' buttons : "60:s 70:- 100:ra/l" is start at frame 60, nothing at 70, then
+                   right and A, with left on the second. The letters are a b t (select) s u d l r
+  -screenshot <f>  save the display (a PPM file) when it closes
+  -dump <f>        save the 64K that the processor sees when it closes
+  -dumpppu <f>     save the picture chip's 16K, and its 256 bytes of sprites, when it closes
+  -samples <f>     save the sound : 16 bit samples, two channels, 48000Hz
+
+Print Screen is the menu, and Scroll Lock the debugger. Ctrl-Escape turns it off and on, Ctrl-F1 is its reset
+button and Ctrl-F12 turbo.
