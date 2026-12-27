@@ -76,6 +76,7 @@ typedef struct {
     int chrRAMSize;
     int savedSize;                                                                  // How much of wram has a battery
     bool isChrRAM,hasFourScreens,isVertical,isNES2;
+    bool isArcade;                                                                  // For the VS. System
     uint32_t check;                                                                 // Of all but the header, CRC-32
 } CARTRIDGE;
 extern CARTRIDGE cartridge;
@@ -103,6 +104,7 @@ MCHSTATISTICS *MCHGetStatistics(void);
 #define VID_COLOURS     (512)                                                       // 64, with each of the 8 emphases
 extern uint8_t nesPalette[VID_COLOURS][3];                                          // nes_palette.c
 void VIDMakePalette(void);
+void VIDMakeColours(void);
 bool VIDInitialise(void);
 bool VIDReady(void);                                                                // The last frame has all been drawn
 void VIDFlush(void);                                                                // Wait until it has
@@ -148,4 +150,5 @@ void PADCross(int16_t *x,int16_t *y);
 void PADSeeLine(int row);                                                           // ppu.pixels has a row : whether the gun sees it
 //      nes_mapper.c
 const char *MAPName(int mapper);                                                    // NULL if it isn't one that works
+bool CARCorrect(CARTRIDGE *c,uint32_t check);                                       // Put right a header that is known to be wrong
 void MAPLines(int n,char *buffer);                                                  // For the debugger : its banks

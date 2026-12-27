@@ -50,9 +50,16 @@ static void *_Allocate(int size) {
     #endif
 }
 
-static void _MakeColours(void) {
+/**
+ * @brief      The cartridge has changed : a VS. System's has colours of its own.
+ */
+void VIDMakeColours(void) {
+    static int made = -1;
+    if (made == 0 && !cartridge.isArcade) return;
+    made = cartridge.isArcade;
     VIDMakePalette();
     for (int i = 0;i < VID_COLOURS;i++) colours[i] = (nesPalette[i][0] << 16) | (nesPalette[i][1] << 8) | nesPalette[i][2];
+    redraw = true;
 }
 
 /**
@@ -192,7 +199,7 @@ static bool _QueueInitialise(void) {
 
 bool VIDInitialise(void) {
     seen = _Allocate(MCH_ROWS * sizeof(MCHLINE));
-    _MakeColours();
+    VIDMakeColours();
     return seen != NULL && _QueueInitialise();
 }
 

@@ -82,6 +82,7 @@ void PADUpdate(void) {
         if (n < 2) for (const KEYBUTTON *k = layouts[layout].keys[n];k != NULL && k->code != 0;k++) if (KBDIsUSBKeyDown(k->code)) keys |= k->button;
         buttons[n] = _Possible(pads[n] | held[n] | keys);
     }
+    if (cartridge.isArcade) ARCUpdate(buttons);
 }
 
 static void _Load(void) {
@@ -107,7 +108,7 @@ uint8_t PADRead(int port,uint32_t now) {
         const uint32_t lit = LIT_LINES * PPU_DOTS * r->dotTime / r->cycleTime;
         data = (data & 1) | (isPulled ? 0x10 : 0) | ((isLit && now - litAt < lit) ? 0 : 0x08);
     }
-    return data;
+    return cartridge.isArcade ? ARCRead(port,data) : data;
 }
 
 /**

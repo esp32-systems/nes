@@ -29,6 +29,9 @@
 #include "apu2a03_module.h"
 #include "nes_mapper.h"
 #include "nes_extra.h"
+#ifdef CPU_DEBUGGER
+#include "a03_debugger.h"
+#endif
 
 const REGION regions[MCH_REGIONS] = {
     { "NTSC",1789773,12,4,262,241,true,297805 },
@@ -37,7 +40,7 @@ const REGION regions[MCH_REGIONS] = {
 };
 
 #define SOUND_CYCLES    (7400)                                                      // About 4ms
-#define WARM_CYCLES     (29658)                                                     // The picture chip ignores some registers until then
+#define WARM_CYCLES     (29658)                                                     // The picture chip doesn't interrupt until then
 #define PASSED          A03_PASSED
 
 static uint8_t ram[0x800];
@@ -92,6 +95,7 @@ int64_t KEEPINRAM(MCHClock)(void) { return clockAll + (uint32_t)(a03.cycle - clo
 // *******************************************************************************************
 
 #define IS_SHOWN()      ((ppu.mask & PPU_MASK_SHOWN) != 0)
+#define HIGH_SEEN       (3)
 
 /**
  * @brief      When line 12 will have risen as many times as the mapper is waiting for. It rises once a line : as the sprites are read if they
@@ -102,10 +106,16 @@ static void KEEPINRAM(_PlanRise)(void) {
     const int count = (mapper != NULL && mapper->wait != NULL && IS_SHOWN()) ? mapper->wait() : 0;
     const bool isTall = (ppu.ctrl & PPU_CTRL_TALL) != 0,isBack = (ppu.ctrl & PPU_CTRL_BACK) != 0,isSprite = (ppu.ctrl & PPU_CTRL_SPRITE) != 0;
     if (count == 0 || (!isTall && isBack == isSprite)) { riseAt = a03.cycle + A03_FAR;return; }
+    //
+    //      The picture chip sees one HIGH_SEEN dots after it happens, as that is when the pattern has been read. If it has stopped between
+    //      the two then this one is still to come.
+    //
     int dot = (isTall || isSprite) ? 262 : 326,line = ppu.line;
-    if (ppu.dot >= dot) {
-        if (isTall && ppu.dot < 326 && count == 1) dot = (ppu.dot < 318) ? 262 + ((ppu.dot - 262) / 8 + 1) * 8 : 326;
-        else line++;
+    if (ppu.dot >= dot + HIGH_SEEN) {
+        if (isTall && ppu.dot < 326 + HIGH_SEEN && count == 1) {
+            const int slot = (ppu.dot - 262 - HIGH_SEEN) / 8 + 1;
+            dot = (slot < 8) ? 262 + slot * 8 : 326;
+        } else line++;
     }
     //
     //      Of the times in a frame, which : one in each row, one in the line before the first, and if it is the background's, another as that
@@ -113,11 +123,12 @@ static void KEEPINRAM(_PlanRise)(void) {
     //
     const int last = ppu.lines - 1,times = PPU_ROWS + (isBack ? 2 : 1);
     int n = (line > last) ? times : (line >= PPU_ROWS) ? PPU_ROWS : line;
-    if (isBack && line == last && ppu.dot >= 6) n++;
+    if (isBack && line == last && ppu.dot >= 6 + HIGH_SEEN) n++;
     n += count - 1;
     line = n / times * ppu.lines;
     n %= times;
     if (n >= PPU_ROWS) { line += last;if (isBack && n == PPU_ROWS) dot = 6; } else line += n;
+    if (line == ppu.line && ppu.dot >= dot) dot += HIGH_SEEN;
     riseAt = MCHCycleOf(PPUTimeOf(line,dot));
 }
 
@@ -155,6 +166,9 @@ static void KEEPINRAM(_Event)(void) {
         frameAt = MCHCycleOf(PPUTimeOf(PPU_ROWS + ppu.lines,1));
         _PlanNMI();
         isFrameDone = true;
+        #ifdef CPU_DEBUGGER
+        DBGNewFrame();
+        #endif
         A03Stop();
     }
     MCHPlan();
@@ -274,19 +288,23 @@ static uint8_t KEEPINRAM(_SlowRead)(uint32_t address) {
     if (address < 0x4000) return _ReadPicture(address & 7);
     if (address < 0x4020) {
         if (address == 0x4015) { APTRun(a03.cycle);return (APTRead(a03.cycle) & 0xDF) | (a03.bus & 0x20); }
-        if (address == 0x4016 || address == 0x4017) return (a03.bus & 0xE0) | (PADRead(address & 1,a03.cycle) & 0x1F);
+        if (address == 0x4016 || address == 0x4017) return (a03.bus & (cartridge.isArcade ? 0x80 : 0xE0)) | PADRead(address & 1,a03.cycle);
         return a03.bus;
     }
     const int data = (mapper != NULL && mapper->readLow != NULL && address < 0x8000) ? mapper->readLow(address) : -1;
     return (data < 0) ? a03.bus : data;
 }
 
+//
+//      A real one ignores $2000, $2001, $2005 and $2006 for its first frame. Some games enable the interrupt then and aren't ready for it, so
+//      $2000 is. The others aren't, as a Famicom game by Namco checks its cartridge then, and stops if $2006 doesn't work.
+//
 static void KEEPINRAM(_WritePicture)(int reg,uint8_t data) {
-    const uint32_t time = _TimeOf(a03.cycle) + WRITE_AT;
-    if (!isWarm) {
-        if (PASSED(a03.cycle,warmAt)) isWarm = true;
-        else if (reg == 0 || reg == 1 || reg == 5 || reg == 6) return;
+    if (!isWarm && reg == 0) {
+        if (!PASSED(a03.cycle,warmAt)) return;
+        isWarm = true;
     }
+    const uint32_t time = _TimeOf(a03.cycle) + WRITE_AT;
     if (reg == 1) { _SyncTo(time);if (ppu.line < PPU_ROWS) _SyncTo(time + 2 * ppu.dotTime); } // In the picture it takes a little longer
     else if (reg == 6 && ppu.isSecond) _SyncTo(time + 3 * ppu.dotTime);             // and this for the address to be used.
     else _SyncTo(time);
@@ -307,7 +325,7 @@ static void KEEPINRAM(_SlowWrite)(uint32_t address,uint8_t data) {
     if (address < 0x4000) { _WritePicture(address & 7,data);return; }
     if (address < 0x4020) {
         if (address == 0x4014) { oamPage = data << 8;oamAt = a03.cycle + 1;_SetDMA(); }
-        else if (address == 0x4016) PADWrite(data);
+        else if (address == 0x4016) { PADWrite(data);if (cartridge.isArcade) ARCWrite(data); }
         else if (address < 0x4018) APTWrite(address & 0x1F,data,a03.cycle);
         return;
     }
@@ -322,9 +340,6 @@ static void KEEPINRAM(_SlowWrite)(uint32_t address,uint8_t data) {
 #define A03_DMA(a)              _DMA(a)
 #define A03_EVENT()             _Event()
 #include "a03_execute.h"
-#ifdef CPU_DEBUGGER
-#include "a03_debugger.h"
-#endif
 
 // *******************************************************************************************
 //
@@ -373,14 +388,14 @@ static void KEEPINRAM(_KeepFar)(uint32_t *at) { if ((int32_t)(*at - a03.cycle) >
 
 #ifdef CPU_DEBUGGER
 /**
- * @brief      The debugger's lines about the picture chip and the mapper, and its other memory : page 0 is the picture chip's, 1 the sprites, and
+ * @brief      The debugger's lines about the picture chip and the mapper (names and values, with tabs between), and its other memory : page 0 is the picture chip's, 1 the sprites, and
  *             then the cartridge's program, 8K each.
  */
 static void _Lines(int n,char *buffer) {
-    if (n == 0) sprintf(buffer,"PPU %d,%d",ppu.line,ppu.dot);
-    if (n == 1) sprintf(buffer,"V%04X %d",(unsigned)ppu.v,ppu.fineX);
-    if (n == 2) sprintf(buffer,"T%04X",(unsigned)ppu.t);
-    if (n == 3) sprintf(buffer,"C%02X M%02X",ppu.ctrl,ppu.mask);
+    if (n == 0) sprintf(buffer,"LN\t%d\tDT\t%d",ppu.line,ppu.dot);
+    if (n == 1) sprintf(buffer,"V\t%04X",(unsigned)ppu.v);
+    if (n == 2) sprintf(buffer,"T\t%04X",(unsigned)ppu.t);
+    if (n == 3) sprintf(buffer,"CM\t%02X %02X",ppu.ctrl,ppu.mask);                   // $2000 and $2001
     if (n >= 4) MAPLines(n - 4,buffer);
 }
 static uint8_t _Page(int page,uint16_t offset) {
@@ -411,6 +426,7 @@ static void _Start(bool isPower) {
     if (isPower) MAPReset();                                                        // (The reset button isn't connected to most of them.)
     PADReset();
     isWarm = false;warmAt = a03.cycle + WARM_CYCLES;
+    if (isPower) { ARCReset();VIDMakeColours(); }
     if (ppu.line >= PPU_ROWS) frameAt = MCHCycleOf(PPUTimeOf(PPU_ROWS + ppu.lines,1)); else frameAt = MCHCycleOf(PPUTimeOf(PPU_ROWS,1));
     soundAt = a03.cycle + SOUND_CYCLES;
     riseAt = a03.cycle + A03_FAR;
@@ -418,6 +434,7 @@ static void _Start(bool isPower) {
     MCHPlan();
     #ifdef CPU_DEBUGGER
     DBGSetPages(_Page,2 + cartridge.prgSize / 0x2000,0);
+    if (isPower) DBGNewFrame();
     DBGAfterReset();
     #endif
 }

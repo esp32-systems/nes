@@ -201,6 +201,7 @@ static void _Write201(uint16_t address,uint8_t data) { MAPPrg32(address & 0xFF);
 static void _Write202(uint16_t address,uint8_t data) { const int n = (address >> 1) & 7;_Either((address & 9) == 9,n);MAPChr8(n);_Side(address & 1); }
 static void _Write203(uint16_t address,uint8_t data) { _Same(data >> 2);MAPChr8(data & 3); }
 static void _Write212(uint16_t address,uint8_t data) { _Either((address & 0x4000) != 0,address & 7);MAPChr8(address & 7);_Side((address & 8) != 0); }
+static void _Reset212(void) { _ResetLatch();MAPLowNone(); }
 static int _Read212(uint16_t address) { return (address >= 0x6000) ? ((address & 0x10) ? 0 : 0x80) : -1; }
 static void _Write216(uint16_t address,uint8_t data) { MAPPrg32(address & 1);MAPChr8((address >> 1) & 7); }
 static int _Read216(uint16_t address) { return (address >= 0x5000 && address < 0x6000) ? 0 : -1; }
@@ -285,7 +286,7 @@ const MAPPER mappersSimple[] = {
     { 201,"Many in 1",_ResetLatch,_Write201,NULL,NULL,NULL,NULL },
     { 202,"150 in 1",_ResetLatch,_Write202,NULL,NULL,NULL,NULL },
     { 203,"35 in 1",_ResetLatch,_Write203,NULL,NULL,NULL,NULL },
-    { 212,"300 in 1",_ResetLatch,_Write212,NULL,_Read212,NULL,NULL },
+    { 212,"300 in 1",_Reset212,_Write212,NULL,_Read212,NULL,NULL },
     { 213,"Many in 1",_ResetLatch,_Write58,NULL,NULL,NULL,NULL },
     { 216,"Magic Jewelry 2",_ResetLatch,_Write216,NULL,_Read216,NULL,NULL },
     { 225,"52 in 1",_ResetLatch,_Write225,_WriteLow225,_Read225,NULL,NULL },

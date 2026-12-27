@@ -42,8 +42,9 @@ static void _Reset32(void) { MAPPrg32(0); }
 
 //
 //      34 is two boards : BNROM has RAM for its patterns, and NINA-001 a ROM, with registers at the end of its RAM.
+//      Changed games use both, so neither excludes the other.
 //
-static void _WriteBNROM(uint16_t address,uint8_t data) { if (cartridge.isChrRAM || cartridge.submapper == 2) MAPPrg32(data); }
+static void _WriteBNROM(uint16_t address,uint8_t data) { if (cartridge.submapper != 1) MAPPrg32(data); }
 static void _WriteNINA(uint16_t address,uint8_t data) {
     if (address < 0x6000) return;
     if (cartridge.wramSize > 0) cartridge.wram[address & 0x1FFF] = data;
@@ -275,6 +276,7 @@ static void _Write52(uint16_t address,uint8_t data) {
     mmc3.prgAnd = (data & 0x08) ? 0x0F : 0x1F;mmc3.prgOr = ((data & 6) << 4) | ((data & 0x08) ? (data & 1) << 4 : 0);
     mmc3.chrAnd = (data & 0x40) ? 0x7F : 0xFF;mmc3.chrOr = ((data & 0x20) << 4) | ((data & 0x04) << 6) | ((data & 0x40) ? (data & 0x10) << 3 : 0);
     MMC3Map();
+    if (isLocked) MAPLowRAM(0,true);
 }
 static void _Reset52(void) { isLocked = false;_ResetOuter(); }
 
@@ -349,8 +351,14 @@ static void _ResetReplaced(void) {
     MAPLowNone();_MapReplaced();
 }
 
-static void _Write189(uint16_t address,uint8_t data) { if (address >= 0x4120) { replaced = data;MAPPrg32((data & 15) | (data >> 4)); } }
-static void _Map189(void) { for (int i = 0;i < 8;i++) MAPChr1(i,MMC3Chr(i));MAPPrg32((replaced & 15) | (replaced >> 4)); }
+//      189 : its own board has bits 4 and 5 of what is written below $6000. Copies have the low ones of what is written above it.
+static void _Map189(void) { for (int i = 0;i < 8;i++) MAPChr1(i,MMC3Chr(i));MAPPrg32(replaced); }
+static void _Write189(uint16_t address,uint8_t data) {
+    if (address < 0x4120 || (address & 0xF100) == 0x5000) return;                   // ($5000 is something else, in Street Fighter IV)
+    if (cartridge.submapper == 1) replaced = (data & 1) | ((data & 0x10) >> 3);     // (And has bits 0 and 4.)
+    else replaced = (data >> 4) | ((address >= 0x6000) ? data & 15 : 0);
+    _Map189();
+}
 static void _Reset189(void) { MMC3Reset();replaced = 0;mmc3.map = _Map189;MAPLowNone();_Map189(); }
 
 static void _Write250(uint16_t address,uint8_t data) { MMC3Write((address & 0xE000) | ((address >> 10) & 1),address); }
@@ -418,15 +426,15 @@ const MAPPER mappersNintendo[] = {
     { 52,"MMC3, 7 games",_Reset52,MMC3Write,_Write52,NULL,NULL,MMC3Wait },
     { 66,"GxROM",_Reset32,_WriteGxROM,NULL,NULL,NULL,NULL },
     { 74,"MMC3, 2K of RAM",_ResetBoth,MMC3Write,NULL,NULL,NULL,MMC3Wait },
-    { 76,"Namco 3446",_Reset206,_Write206,NULL,NULL,NULL,NULL },
-    { 88,"Namco 3433",_Reset206,_Write206,NULL,NULL,NULL,NULL },
-    { 95,"Namco 3425",_Reset206,_Write206,NULL,NULL,NULL,NULL },
+    { 76,"Namco 3446",_Reset206,_Write206,NULL,ARCRead206,NULL,NULL },
+    { 88,"Namco 3433",_Reset206,_Write206,NULL,ARCRead206,NULL,NULL },
+    { 95,"Namco 3425",_Reset206,_Write206,NULL,ARCRead206,NULL,NULL },
     { 105,"World Championships",_ResetContest,_WriteContest,NULL,NULL,_ContestOver,NULL },
     { 114,"MMC3, other order",_ResetReplaced,_Write114,_WriteReplaced,NULL,NULL,MMC3Wait },
     { 115,"MMC3, or 32K",_ResetReplaced,MMC3Write,_WriteReplaced,NULL,NULL,MMC3Wait },
     { 118,"TxSROM",_Reset118,_Write118,NULL,NULL,NULL,MMC3Wait },
     { 119,"TQROM",_ResetBoth,MMC3Write,NULL,NULL,NULL,MMC3Wait },
-    { 154,"Namco 3453",_Reset206,_Write206,NULL,NULL,NULL,NULL },
+    { 154,"Namco 3453",_Reset206,_Write206,NULL,ARCRead206,NULL,NULL },
     { 155,"MMC1A",_ResetMMC1,_WriteMMC1,NULL,NULL,NULL,NULL },
     { 165,"MMC3 and MMC2",_Reset165,MMC3Write,NULL,NULL,NULL,MMC3Wait },
     { 182,"MMC3, other order",_ResetReplaced,_Write114,_WriteReplaced,NULL,NULL,MMC3Wait },
@@ -437,7 +445,7 @@ const MAPPER mappersNintendo[] = {
     { 194,"MMC3, 2K of RAM",_ResetBoth,MMC3Write,NULL,NULL,NULL,MMC3Wait },
     { 195,"MMC3, 4K of RAM",_ResetBoth,MMC3Write,NULL,NULL,NULL,MMC3Wait },
     { 205,"MMC3, 4 games",_ResetOuter,MMC3Write,_Write205,NULL,NULL,MMC3Wait },
-    { 206,"DxROM, Namco 108",_Reset206,_Write206,NULL,NULL,NULL,NULL },
+    { 206,"DxROM, Namco 108",_Reset206,_Write206,NULL,ARCRead206,NULL,NULL },
     { 250,"MMC3, by address",MMC3Reset,_Write250,NULL,NULL,NULL,MMC3Wait },
     { 0,NULL,NULL,NULL,NULL,NULL,NULL,NULL }
 };

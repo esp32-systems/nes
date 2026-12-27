@@ -30,7 +30,7 @@ typedef struct {
 } MAPPER;
 
 extern const MAPPER *mapper;                                                        // The one that is in
-extern const MAPPER mappersNintendo[],mappersFamicom[],mappersSimple[],mappersOther[],mappersMMC5[]; // Each ends with a NULL name
+extern const MAPPER mappersNintendo[],mappersFamicom[],mappersSimple[],mappersOther[],mappersMMC5[],mappersCopies[]; // Each ends with a NULL name
 
 //
 //      What the machine has for them (nes_machine.c)
@@ -92,3 +92,14 @@ void MMC3Watch(void);                                                           
 typedef struct { uint32_t from;int32_t left;bool isOn; } CYCLES;
 int32_t CYCGet(const CYCLES *c);                                                    // Now
 void CYCSet(CYCLES *c,int32_t left,bool isOn);                                      // mapEventAt is when it gets to 0, if it is on
+
+//      nes_arcade.c
+bool ARCIs(const CARTRIDGE *c);
+bool ARCIsDouble(uint32_t check);                                                   // Needs two processors, that talk
+void ARCReset(void);
+void ARCUpdate(const uint8_t *pads);                                                // Each frame
+uint8_t ARCRead(int port,uint8_t data);                                             // All of $4016 or $4017, but bit 7
+void ARCWrite(uint8_t data);                                                        // $4016
+void ARCReset99(void);
+int ARCRead206(uint16_t address);
+void ARCMakePalette(uint8_t (*to)[3]);

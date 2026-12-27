@@ -2,8 +2,4 @@
 
 ## Not released yet
 
-- **`control.py` is the same in every one of these emulators.** What is only for this one is in `machine.py`, beside it. All the commands are in `documents/control.md`. Some have changed : joysticks are numbered from 1, `run` takes its frames in decimal. It can `try` a file from the PC, and `shot` takes PNG or PPM.
-
-## 26th December 2026 : version 1.0
-
-- **The first version.** A GameTank : both processors, the blitter, cartridges of 8K to 2M and what they save, two gamepads or a keyboard for two, a menu, and a debugger for both processors.
+- **The first version.** A NES, Famicom, PAL NES and Dendy : the processor and picture to the cycle and the dot, the sound with that of the cartridges that had their own, about 170 kinds of board, what games save, gamepads for four, the light gun, the arcade machine with one processor, a menu and a debugger.

@@ -111,6 +111,10 @@ static void _WriteVRC4(uint16_t address,uint8_t data) {
 }
 static void _ResetVRC4(void) { _Clear();memset(&vrc,0,sizeof(vrc));_MapVRC4(); }
 
+//      183 : a copy of it, and the address of what is written at $6000 is a bank of ROM there (Shui Guan Pipe, from Gimmick!)
+static void _WriteLow183(uint16_t address,uint8_t data) { if (address >= 0x6000) MAPLowPrg(address & 15); }
+static void _Reset183(void) { cartridge.submapper = 2;_ResetVRC4();MAPLowPrg(0); }
+
 static void _WriteVRC1(uint16_t address,uint8_t data) {
     switch (address >> 12) {
         case 0x8: MAPPrg8(0,data & 15);break;
@@ -592,6 +596,7 @@ static void _WriteFFE(uint16_t address,uint8_t data) {
 }
 static void _ResetFFE(void) {
     _Clear();CYCSet(&counter,0x10000,false);
+    cartridge.hasFourScreens = false;MAPMirror(cartridge.isVertical ? MIRROR_VERTICAL : MIRROR_HORIZONTAL); // It has a register for that.
     if (cartridge.mapper == 6) MAPPrg16(1,7);
     if (cartridge.mapper == 8) MAPPrg16(1,1);
     if (cartridge.mapper == 17) MAPPrg32(-1);
@@ -610,6 +615,7 @@ const MAPPER mappersFamicom[] = {
     { 24,"VRC6",_ResetVRC6,_WriteVRC6,NULL,NULL,_VRCFull,NULL },
     { 25,"VRC2, VRC4",_ResetVRC4,_WriteVRC4,NULL,NULL,_VRCFull,NULL },
     { 26,"VRC6",_ResetVRC6,_WriteVRC6,NULL,NULL,_VRCFull,NULL },
+    { 183,"VRC4 copy, ROM at $6000",_Reset183,_WriteVRC4,_WriteLow183,NULL,_VRCFull,NULL },
     { 27,"VRC4 copy",_ResetVRC4,_WriteVRC4,NULL,NULL,_VRCFull,NULL },
     { 32,"Irem G-101",_ResetVRC4,_Write32,NULL,NULL,NULL,NULL },
     { 33,"Taito TC0190",_ResetVRC4,_Write33,NULL,NULL,NULL,NULL },

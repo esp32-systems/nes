@@ -38,7 +38,7 @@
 #define FIRST_ROW       (2)                                                         // Of the items
 #define VALUE_COLUMN    (24)                                                        // Where their values are
 #define LIST_ROWS       (ROWS - FIRST_ROW - 3)                                      // Of the list of files
-#define MAX_ENTRIES     (512)
+#define MAX_ENTRIES     (4096)
 #define SCALE           (3)                                                         // Pixel size
 #define CELL_WIDTH      (6 * SCALE)                                                 // A character's size
 #define CELL_HEIGHT     (8 * SCALE)

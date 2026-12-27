@@ -16,7 +16,7 @@
 //
 
 #include <math.h>
-#include "nes_module.h"
+#include "nes_mapper.h"
 
 uint8_t nesPalette[VID_COLOURS][3];
 
@@ -24,7 +24,7 @@ static const float lows[4] = { 0.350f,0.518f,0.962f,1.550f },highs[4] = { 1.094f
 #define BLACK           (0.518f)
 #define WHITE           (1.962f)
 #define ATTENUATION     (0.746f)
-#define SATURATION      (1.0f)
+#define SATURATION      (0.75f)
 #define GAMMA           (2.2f / 2.2f)
 
 static uint8_t _Byte(float v) {
@@ -33,16 +33,17 @@ static uint8_t _Byte(float v) {
 }
 
 void VIDMakePalette(void) {
+    if (cartridge.isArcade) { ARCMakePalette(nesPalette);return; }
     for (int n = 0;n < VID_COLOURS;n++) {
         const int hue = n & 15,level = (hue > 13) ? 1 : (n >> 4) & 3,emphasis = n >> 6;
         const float high = (hue > 12) ? lows[level] : highs[level],low = (hue == 0) ? highs[level] : lows[level];
         float y = 0.0f,i = 0.0f,q = 0.0f;
         for (int p = 0;p < 12;p++) {
             #define IN(h)   ((((h) + p) % 12) < 6)
-            float v = IN(hue + 8) ? high : low;
+            float v = IN(hue) ? high : low;
             if (((emphasis & 1) && IN(0)) || ((emphasis & 2) && IN(4)) || ((emphasis & 4) && IN(8))) v *= ATTENUATION;
             v = (v - BLACK) / (WHITE - BLACK) / 12.0f;
-            const float angle = 3.14159265f * (p + 3.9f - 0.5f) / 6.0f;
+            const float angle = 3.14159265f * (p + 4.0f) / 6.0f;
             y += v;i += v * cosf(angle) * 2.0f * SATURATION;q += v * sinf(angle) * 2.0f * SATURATION;
         }
         nesPalette[n][0] = _Byte(y + 0.956f * i + 0.619f * q);

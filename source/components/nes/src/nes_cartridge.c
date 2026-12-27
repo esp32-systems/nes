@@ -191,6 +191,7 @@ static bool _Accept(const char *name,CARTRIDGE *c,const uint8_t *prg,int prgTher
     if (c->isChrRAM) { c->chr = chrRAM;c->chrSize = (c->chrRAMSize == 0) ? 0x2000 : c->chrRAMSize;c->chrRAMSize = 0; }
     c->chrRAM = chrRAM;
     c->check = _Check(image,prgSize + chrSize);
+    c->isArcade = ARCIs(c);
     cartridge = *c;
     snprintf(where,sizeof(where),"%s",name);
     problem[0] = '\0';
@@ -204,7 +205,8 @@ static bool _ReadINES(const char *name,const uint8_t *d,int size) {
     CARTRIDGE c = { 0 };
     c.isNES2 = (d[7] & 0x0C) == 0x08;
     c.isVertical = d[6] & 1;c.hasFourScreens = (d[6] & 8) != 0;
-    const bool hasBattery = (d[6] & 2) != 0;
+    const int start = HEADER + ((d[6] & 4) ? TRAINER : 0);
+    bool hasBattery = (d[6] & 2) != 0;
     c.mapper = d[6] >> 4;
     c.region = _IsEuropean(name) ? REGION_PAL : REGION_NTSC;
     if (c.isNES2) {
@@ -213,13 +215,20 @@ static bool _ReadINES(const char *name,const uint8_t *d,int size) {
         c.savedSize = _Shifted(d[10] >> 4);c.wramSize = _Shifted(d[10] & 15) + c.savedSize;
         c.chrRAMSize = _Shifted(d[11] & 15) + _Shifted(d[11] >> 4);
         const int region = d[12] & 3;
+        c.isArcade = (d[7] & 3) == 1;
         c.region = (region == 1) ? REGION_PAL : (region == 3) ? REGION_DENDY : REGION_NTSC;
         if (region == 2 && _IsEuropean(name)) c.region = REGION_PAL;                // (It is for both.)
     } else {
         const bool isClean = d[12] == 0 && d[13] == 0 && d[14] == 0 && d[15] == 0;
         if (isClean) c.mapper |= d[7] & 0xF0;
         if (isClean && (d[9] & 1)) c.region = REGION_PAL;
+        c.isArcade = isClean && (d[7] & 3) == 1;
         c.prgSize = ((d[4] == 0) ? 256 : d[4]) * 0x4000;c.chrSize = d[5] * 0x2000;
+        if (start + c.prgSize + c.chrSize <= size) {
+            const uint32_t check = _Check(d + start,c.prgSize + c.chrSize);
+            hasBattery |= CARCorrect(&c,check);
+            if (ARCIsDouble(check)) return _Fails("It is for an arcade machine with two processors");
+        }
         c.wramSize = (c.mapper == 5) ? MOST_WRAM : (c.mapper == 1 && c.chrSize == 0) ? 0x8000 : 0x2000;
         c.savedSize = hasBattery ? c.wramSize : 0;
         if (c.chrSize == 0 && (c.mapper == 28 || c.mapper == 29 || c.mapper == 30)) c.chrRAMSize = 0x8000;
@@ -227,7 +236,7 @@ static bool _ReadINES(const char *name,const uint8_t *d,int size) {
         if (c.chrSize != 0) switch (c.mapper) {
             case 74: case 194: case 191: c.chrRAMSize = 0x800;break;
             case 165: case 192: case 195: c.chrRAMSize = 0x1000;break;
-            case 77: case 119: c.chrRAMSize = 0x2000;break;
+            case 77: case 119: case 262: c.chrRAMSize = 0x2000;break;
         }
     }
     if (c.mapper == 16 || c.mapper == 159) {                                        // Its EEPROM
@@ -235,7 +244,6 @@ static bool _ReadINES(const char *name,const uint8_t *d,int size) {
         if (hasBattery) c.savedSize = (c.mapper == 159) ? 128 : 256;
     }
     if (c.mapper == 80 || c.mapper == 207 || c.mapper == 82) c.wramSize = 0x2000;
-    const int start = HEADER + ((d[6] & 4) ? TRAINER : 0);
     const int prgThere = (size - start < c.prgSize) ? size - start : c.prgSize;
     if (prgThere <= 0) return _Fails("There is nothing after its header");
     if ((d[6] & 4) && c.wramSize < 0x2000) c.wramSize = 0x2000;
@@ -255,7 +263,8 @@ static const struct { const char *board;int mapper; } boards[] = {
     { "AOROM",7 },{ "CPROM",13 },{ "GNROM",66 },{ "MHROM",66 },{ "TLSROM",118 },{ "TKSROM",118 },{ "TQROM",119 },
     { "SA-002",136 },{ "SA-0036",149 },{ "SA-0037",148 },{ "SA-009",160 },{ "SA-016-1M",146 },{ "SA-72007",145 },{ "SA-72008",133 },{ "SA-NROM",143 },
     { "Sachen-8259A",141 },{ "Sachen-8259B",138 },{ "Sachen-8259C",139 },{ "Sachen-8259D",137 },{ "Sachen-74LS374N",150 },{ "Sachen-74LS374NA",243 },
-    { "TC-U01-1.5M",147 },{ "NovelDiamond9999999in1",201 },{ "Super24in1SC03",176 },{ "TEK90",90 },{ "42in1ResetSwitch",226 },{ NULL,0 }
+    { "TC-U01-1.5M",147 },{ "NovelDiamond9999999in1",201 },{ "Super24in1SC03",176 },{ "TEK90",90 },{ "42in1ResetSwitch",226 },{ "22211",132 },{ "H2288",123 },
+    { "KOF97",263 },{ "DREAMTECH01",521 },{ "8237",215 },{ "SHERO",262 },{ NULL,0 }
 };
 
 static bool _ReadUNIF(const char *name,const uint8_t *d,int size) {

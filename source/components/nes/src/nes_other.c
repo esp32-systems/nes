@@ -351,9 +351,9 @@ static void _Line163(int line,bool isShown) {
 static void _Map163(void) {
     if (cartridge.mapper == 164) {
         const int low = (regs[0] & 15) | ((regs[0] >> 1) & 0x10),high = (regs[1] & 3) << 5;
-        if (regs[0] & 0x10) MAPPrg32((high | low) >> 1);
-        else { MAPPrg16(0,high | low);MAPPrg16(1,high | ((regs[0] & 0x40) ? 0x1C | (low & 2) : 0x1F)); }
-        if (regs[0] & 0x10) _Side(!(regs[3] & 1));
+        if (regs[0] & 0x10) MAPPrg32((high >> 1) | (regs[0] & 15));
+        else { MAPPrg16(0,high | low);MAPPrg16(1,high | ((regs[0] & 0x40) ? 0x1C | ((low & 1) << 1) : 0x1F)); }
+        _Side((regs[0] & 0x10) && !(regs[3] & 0x80));
         return;
     }
     if (cartridge.mapper == 162) {
@@ -366,7 +366,7 @@ static void _Map163(void) {
 static void _Write163(uint16_t address,uint8_t data) {
     if ((address & 0xF000) != 0x5000) return;
     if (cartridge.mapper == 163 && (address & 0x0300) == 0x0100) { if (address & 1) { if (regs[5] && !data) regs[4] ^= 4;regs[5] = data; } else regs[4] = data & 4;return; }
-    regs[(address >> 8) & 3] = data;_Map163();
+    if (address < 0x5400) { regs[(address >> 8) & 3] = data;_Map163(); }
 }
 static int _Read163(uint16_t address) {
     if ((address & 0xF000) != 0x5000) return -1;

@@ -36,4 +36,5 @@ bool DBGExecute(void);                                                          
 bool DBGIsShowing(void);                                                            // The debugger's screen is on the display.
 bool DBGIsStopped(void);
 int DBGStepOverAddress(uint16_t address);                                           // After a JSR there, else -1.
+void DBGNewFrame(void);                                                             // Call it as each frame begins.
 void DBGAfterReset(void);                                                           // Call it when the CPU has been reset.

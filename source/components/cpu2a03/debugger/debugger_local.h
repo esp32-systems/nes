@@ -24,6 +24,7 @@ typedef struct _DebuggerState {
 extern DEBUGGERSTATE dbg;
 extern uint8_t (*dbgPeek)(uint16_t address);                                        // Read memory, no side effects
 uint8_t DBGReadData(uint16_t address);                                              // For the dump : the page, or as the CPU
+extern uint32_t dbgFrameStart;                                                      // The cycle its frame began at
 extern DBGINFOFUNCTION dbgInfo;                                                     // The machine's lines
 
 //
@@ -31,6 +32,8 @@ extern DBGINFOFUNCTION dbgInfo;                                                 
 //
 #define GRID_WIDTH      (42)                                                        // 40, and a blank column each side.
 #define GRID_HEIGHT     (25)
+#define MEMORY_LINES    (8)                                                         // Of memory, 8 bytes in each
+#define MEMORY_SHOWN    (MEMORY_LINES * 8)
 #define CELL_WIDTH      (6)                                                         // Character cell, in font pixels (5 x 7 font)
 #define CELL_HEIGHT     (8)
 

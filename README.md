@@ -1,19 +1,20 @@
-# GameTank
+# NES
 
-An emulator of the GameTank, Clyde Shaffer's open games console with a 65C02, for the Olimex ESP32-P4-PC board and the PC.
+An emulator of Nintendo's NES and Famicom for the Olimex ESP32-P4-PC board and the PC.
 
-It runs cartridges of 8K to 2M, with their sound, two gamepads, and what they save. **It needs no ROMs**, as the console has none. It comes with no games : [here is where they are](documents/roms.md).
+It runs cartridges with about 170 kinds of board in them, NTSC and PAL, with two or four pads, the light gun, and what they save. **It needs no ROMs**, and comes with no games : [about them](documents/roms.md).
 
 | | |
 | --- | --- |
 | [Installing it](documents/install.md) | On the board, Linux or Windows |
-| [Using it](documents/usage.md) | The keys, the menu, gamepads, and building it |
-| [Games](documents/roms.md) | Where they are, and what may be done with them |
+| [Using it](documents/usage.md) | The keys, the menu, the debugger, and building it |
+| [Games](documents/roms.md) | What files it takes |
 | [Enhancements](documents/enhancements.md) | What a real one hasn't got |
 | [Limits](documents/limits.md) | What it doesn't do |
 | [What it was checked with](documents/validation.md) | |
+| [Controlling it](documents/control.md) | From a PC, with `control.py` |
 | [To do](documents/todo.md) | |
 
 `documents/components` describes the parts, and `documents/development` how it is worked on.
 
-By Paul Robson and claude.ai. The GameTank is by Clyde Shaffer. The licence is MIT : see [LICENSE](LICENSE), and [NOTICE](NOTICE) for the parts by others.
+By Paul Robson and claude.ai. The licence is MIT : see [LICENSE](LICENSE), and [NOTICE](NOTICE) for the parts by others.

@@ -22,6 +22,7 @@
 //          F2          The disassembly back to the PC
 //          F1          Reset the machine
 //          F3          The memory as the processor sees it, or the machine's pages. F4, F6 : the one before, after
+//          Up, Down    The memory a screenful back, or on
 //          0-9 A-F     The disassembly's address ; with SHIFT or CTRL, the memory's
 //          TAB         Held, shows the machine's display
 //
@@ -53,6 +54,7 @@ static bool startStopped = false,started = false;
 static bool stepRequest = false,resetRequest = false,runRequest = false;
 static bool runOnRelease = false;                                                   // Run when the key that asked is up.
 static uint32_t lastKeyCheck,lastDraw;
+uint32_t dbgFrameStart = 0;                                                         // The cycle its frame began at
 static bool wasDown[256];
 
 /**
@@ -195,6 +197,8 @@ static void _Keys(void) {
         if (dbg.page >= 0 && (PRESSED(KEY_F4) || PRESSED(KEY_F6))) {
             pageShown = dbg.page = (dbg.page + (PRESSED(KEY_F6) ? 1 : pageCount - 1)) % pageCount;changed = true;
         }
+        if (PRESSED(KEY_UP)) { dbg.dataAddress -= MEMORY_SHOWN;changed = true; }
+        if (PRESSED(KEY_DOWN)) { dbg.dataAddress += MEMORY_SHOWN;changed = true; }
         if (PRESSED(KEY_F2)) { dbg.codeAddress = a03.pc;changed = true; }
         if (PRESSED(KEY_F5) || PRESSED(KEY_ESC) || PRESSED(KEY_SCROLLLOCK)) runOnRelease = true;
         if (runOnRelease && !keys[KEY_F5] && !keys[KEY_ESC] && !keys[KEY_SCROLLLOCK]) {
@@ -268,6 +272,11 @@ bool DBGExecute(void) {
     }
     return true;
 }
+
+/**
+ * @brief      A frame begins : the cycles shown are counted from here.
+ */
+void DBGNewFrame(void) { dbgFrameStart = a03.cycle; }
 
 /**
  * @brief      The CPU has been reset, which forgets the breakpoints.

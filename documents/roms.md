@@ -1,30 +1,23 @@
 # ROMs, and games
 
-**It needs no ROMs.** A GameTank has none : everything is in the cartridge.
+**It needs no ROMs.** A NES has none : everything is in the cartridge.
 
-Games are at https://gametank.zone/games, where their authors have put them to be played, and in some of their authors' own repositories. A `.gtr` file is a cartridge, and is 8K, 16K, 32K or 2M exactly.
+None are here, and none can be. Nearly all games are still somebody's, even if they can't be bought. Some new ones, called homebrew, are free, and say so where their authors have put them.
 
-## May they be published with this ?
+## The files it takes
 
-None are. This is what was found, 26th December 2026. Being free to play isn't permission to give copies away, so where there is no licence, the author would have to be asked.
+| | |
+| --- | --- |
+| `.nes` | The usual one. Its first 16 bytes say what board it is for. Both kinds, iNES and NES 2.0 |
+| `.unf` `.unif` | The other kind, with the board's name in it |
+| `.zip` | With one of those in it. The first is used |
 
-| Game | By | Licence |
-| --- | --- | --- |
-| **Accursed Fiend** | Clyde Shaffer | **MIT**, github.com/clydeshaffer/fiend. It may be |
-| **GameTank Tetris** | Clyde Shaffer | **MIT**, github.com/clydeshaffer/GameTankTetris. The program may be. "Tetris" is somebody's trade mark, so it is better not to |
-| Cubicle Knight | Clyde Shaffer | None. github.com/clydeshaffer/CubicleKnight |
-| Bob's Barrels | Clyde Shaffer | None. github.com/clydeshaffer/bobs-barrels |
-| Tanks | Clyde Shaffer, as it says | None found |
-| Words, Multi Pack, Go Fish, Fishooter | Not found | None found |
-| Ganymede | Not found | None found |
-| Bad Apple! | Not found | None found, and the film and music are others' |
-| Legacy of the Fiend | Clyde Shaffer | None. github.com/clydeshaffer/gt_7drl_25 |
-| GameTank Racing, Torpedo, Target Practice, Shotgun | Ecdhe, as they say. Shotgun is from Dr. Wuro's for the C64 | None found |
-| A Very Hard Game | Nick Girardo | None. github.com/clydeshaffer/gt-a-very-hard-game |
-| Kachi's Pond | | None found |
-| Minicraft | KaosCtrl, as it says, after Notch's | None found |
-| AERIAL, Antiair, ASCEND, AWASS, BATTLOT, Bootskell, Cacorm, CAVIT, CRACKY, GUNTUS, HOPMAN, IMPETUS, Impetus+, LIFT, MAZY, MAZY2, Mieyen, NEURAS, OSOTOS, RUPTUS, Svellas, Yewdow | Inufuto | None. The compiler that they are written in, Cate, is MIT, and its examples have no licence |
+Not `.7z`, and not `.fds`, which are disks.
 
-The author's emulator (MIT) has test programs in its repository : the tutorial's, `hello` and `colortest`. Those may be.
+## Files that are wrong
 
-The Pocket version's package, where most of these copies came from, has BATTLOT under the name RUPTUS.
+Many old files have a wrong start, as somebody typed it in. Some 75 of those are known, and are put right when they are loaded : another board, a picture that repeats the other way, or a battery that isn't mentioned. The list is `source/components/nes/src/nes_known.c`. The file isn't changed.
+
+**If a game shows nothing, or rubbish, try another copy of it.** One with `[!]` in its name is usually right.
+
+**A European game may need PAL.** An old file seldom says so. It is used if the name has `(E)`, `(Europe)` or the name of a country there. Otherwise choose it in the menu.

@@ -339,7 +339,8 @@ A03_JUMPTABLE KEEPINRAM(void A03Execute(void)) {
                 PUSH(GETP() | A03_P_B);
                 pc = RD(vector);pc |= RD(vector + 1) << 8;
                 MASK(1);
-                goto fetch;                                                         // (It doesn't look at interrupts at its end.)
+                if (A03_PASSED(cycle,a03.attention)) a03.slip = 200;                // (It doesn't look at interrupts at its end.)
+                break;
             }
             case 0x48:  PUSH(a);break;                                              // PHA PLA PHP PLP
             case 0x68:  RDZ(0x100 | s);POP(a);NZ(a);break;

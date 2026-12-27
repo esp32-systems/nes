@@ -18,7 +18,7 @@
 
 const MAPPER *mapper = NULL;
 
-static const MAPPER *const tables[] = { mappersNintendo,mappersFamicom,mappersSimple,mappersOther,mappersMMC5 };
+static const MAPPER *const tables[] = { mappersNintendo,mappersFamicom,mappersSimple,mappersOther,mappersMMC5,mappersCopies };
 static bool hasSprites = false;                                                     // They have their own banks
 
 static const MAPPER *_Find(int number) {
@@ -156,9 +156,12 @@ static int _Bank(int page) {                                                    
     return (at >= 0 && at < cartridge.prgSize) ? at >> 13 : -1;
 }
 
-void MAPLines(int n,char *buffer) {                                                 // At most 17 characters
-    int c[8];
-    for (int i = 0;i < 8;i++) { const long at = ppu.chr[i] - cartridge.chr;c[i] = (at >= 0 && at < cartridge.chrSize) ? at >> 10 : 0xFFF; }
-    if (n == 0) sprintf(buffer,"PRG %02X %02X %02X %02X",_Bank(16) & 0xFF,_Bank(20) & 0xFF,_Bank(24) & 0xFF,_Bank(28) & 0xFF);
-    else sprintf(buffer,"%s %03X %03X %03X",(n == 1) ? "C0" : "C1",c[(n - 1) * 4] & 0xFFF,c[(n - 1) * 4 + 1] & 0xFFF,c[(n - 1) * 4 + 2] & 0xFFF);
+void MAPLines(int n,char *buffer) {                                                 // A name, a tab, and at most 13 characters
+    if (n == 0) { sprintf(buffer,"PRG\t%02X %02X %02X %02X",_Bank(16) & 0xFF,_Bank(20) & 0xFF,_Bank(24) & 0xFF,_Bank(28) & 0xFF);return; }
+    if (n > 2) return;
+    buffer += sprintf(buffer,"C%d\t",(n - 1) * 4);                                   // The patterns' 1Ks, 0 to 3 or 4 to 7
+    for (int i = 0;i < 4;i++) {
+        const long at = ppu.chr[(n - 1) * 4 + i] - cartridge.chr;                   // (More than 256 : the low part)
+        buffer += (at >= 0 && at < cartridge.chrSize) ? sprintf(buffer,"%02X ",(int)(at >> 10) & 0xFF) : sprintf(buffer,"-- ");
+    }
 }

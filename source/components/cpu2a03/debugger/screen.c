@@ -29,7 +29,6 @@
 #include "debugger_local.h"
 
 #define CODE_LINES      (16)
-#define MEMORY_LINES    (8)
 #define MEMORY_WIDTH    (38)
 #define LEFT_MARGIN     (1)
 
@@ -63,6 +62,29 @@ static void _LowerCase(char *s) {
         if (*s == '$') isNumber = true;
         else if (!isxdigit((uint8_t)*s)) isNumber = false;
         if (!isNumber) *s = tolower((uint8_t)*s);
+    }
+}
+
+/**
+ * @brief      A line of the machine's own : names and values in turn, with a tab between each, "LN\t123\tBK\t4". They go under
+ *             the registers, the names and values each in their own columns.
+ *
+ * @param[in]  row     Where
+ * @param[in]  first   0, or 2 to start in the right hand pair of columns
+ * @param[in]  end     The column to stop before
+ */
+static void _Fields(int row,int first,int end,const char *text) {
+    static const uint8_t columns[5] = { 23,27,33,36,40 };                           // Name, value, name, value
+    for (int i = first;i < 4;i++) {
+        const char *tab = strchr(text,'\t');
+        int length = (tab != NULL) ? (int)(tab - text) : (int)strlen(text),room = ((tab != NULL) ? columns[i + 1] : end) - columns[i];
+        char part[20];
+        if (tab != NULL && (i & 1)) room--;                                         // (A space before the next name)
+        if (columns[i] + room > end) room = end - columns[i];
+        if (length > room) length = room;
+        if (length > 0) { memcpy(part,text,length);part[length] = '\0';_Text(columns[i],row,part,(i & 1) ? DBG_DATA : DBG_ADDRESS,DBG_BACKGROUND); }
+        if (tab == NULL) return;
+        text = tab + 1;
     }
 }
 
@@ -113,13 +135,13 @@ void DBGDrawScreen(void) {
         for (int i = 0;i < 7;i++) {
             buffer[0] = '\0';
             dbgInfo(i,buffer);
-            buffer[(i >= 1 && i <= 3) ? 9 : 17] = '\0';                             // (Not over the breakpoint)
-            _Text(23,8 + i,buffer,DBG_DATA,DBG_BACKGROUND);
+            _Fields(8 + i,0,(i >= 1 && i <= 3) ? 32 : 40,buffer);                   // (Not over the breakpoint)
         }
     }
-    if (dbg.page >= 0) { _Text(23,6,"F3 PAGE",DBG_HIGHLIGHT,DBG_BACKGROUND);_Hex(31,6,dbg.page,3,DBG_HIGHLIGHT,DBG_BACKGROUND); } // What the memory below is
+    if (dbg.page >= 0) { _Text(23,6,"PAGE",DBG_HIGHLIGHT,DBG_BACKGROUND);_Hex(28,6,dbg.page,3,DBG_HIGHLIGHT,DBG_BACKGROUND); } // What the memory below is
     _Text(23,15,"CY",DBG_ADDRESS,DBG_BACKGROUND);
-    _Hex(27,15,a03.cycle,8,DBG_DATA,DBG_BACKGROUND);
+    snprintf(buffer,sizeof(buffer),"%u",(unsigned)(a03.cycle - dbgFrameStart));     // In this frame
+    _Text(27,15,buffer,DBG_DATA,DBG_BACKGROUND);
 
     a = dbg.dataAddress;                                                            // Memory, centred.
     for (int row = CODE_LINES+1;row < CODE_LINES+1+MEMORY_LINES;row++) {
