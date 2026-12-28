@@ -133,8 +133,11 @@ static void _Keys(char *buffer,int size) { snprintf(buffer,size,"%s",PADKeysName
 static void _ChangeKeys(int direction) { PADSetKeys((PADGetKeys() + direction + PAD_LAYOUTS) % PAD_LAYOUTS); }
 static void _Players(char *buffer,int size) { snprintf(buffer,size,"%s",PADGetFour() ? "Four, adapter" : "Two"); }
 static void _ChangePlayers(int direction) { PADSetFour(!PADGetFour()); }
-static void _Gun(char *buffer,int size) { snprintf(buffer,size,"%s",PADGetGun() ? "The mouse" : "Not used"); }
-static void _ChangeGun(int direction) { PADSetGun(!PADGetGun()); }
+static void _Gun(char *buffer,int size) {
+    static const char *const names[PAD_GUNS] = { "Not used","The mouse","Always a cross" };
+    snprintf(buffer,size,"%s",names[PADGetGun()]);
+}
+static void _ChangeGun(int direction) { PADSetGun((PADGetGun() + direction + PAD_GUNS) % PAD_GUNS); }
 
 static void _Shape(char *buffer,int size) { snprintf(buffer,size,"%s",VIDShapeName(VIDGetShape())); }
 static void _ChangeShape(int direction) { VIDSetShape((VIDGetShape() + direction + VID_SHAPES) % VID_SHAPES);drawBox = true; }

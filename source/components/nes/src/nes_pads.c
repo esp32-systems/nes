@@ -15,6 +15,10 @@
 //      The gun is in the second port. It says whether its trigger is pulled, and whether it sees light : the
 //      television's, as the beam goes past where it points. That is a few lines long, so the time counts.
 //
+//      Nothing in most files says that a game is for the gun, so its cross is shown once the program reads one. A pad is read 8 bits at
+//      a time (or 16 or 24, with the adapter for four), and the gun with one read more, or by itself : see _Count(). A sample being
+//      played can spoil a read, and a careful program then does it again, but that is once in a hundred times.
+//
 
 #include "keyboard_module.h"
 #include "usb_keycodes.h"
@@ -37,6 +41,9 @@ static const struct { const char *name;const KEYBUTTON *keys[2]; } layouts[PAD_L
 };
 
 #define LIT_LINES       (24)                                                        // How long the gun sees it for
+#define GUN_SCORE       (8)                                                         // For each time that $4017 is read as a gun is
+#define GUN_SURE        (GUN_SCORE * 8)                                             // It is one. Each time that it isn't takes 1 off
+#define GUN_READS       (512)                                                       // So many without loading the pads is waiting for light
 #define BRIGHT          (0x20)                                                      // Colours from this up are, but for the blacks
 
 static int layout = 0;
@@ -44,11 +51,13 @@ static uint8_t pads[PAD_PLAYERS],held[PAD_PLAYERS];                             
 static uint8_t buttons[PAD_PLAYERS];                                                // All of them
 static uint32_t shifter[2];
 static bool isStrobe,isFour = false;
-static bool canGun = true,isGun = false,isPulled = false,isLit = false;
+static int gunMode = PAD_GUN_AUTO;
+static bool isGun = false,isPulled = false,isLit = false;
+static int gunReads,gunScore;                                                       // Of $4017, since the pads were loaded
 static int aimX = -1,aimY = -1;
 static uint32_t litAt;
 
-void PADReset(void) { isStrobe = false;shifter[0] = shifter[1] = 0xFFFFFF00;isLit = false; }
+void PADReset(void) { isStrobe = false;shifter[0] = shifter[1] = 0xFFFFFF00;isLit = false;gunReads = gunScore = 0; }
 void PADSetGamepad(int n,uint8_t b) { pads[n & 3] = b; }
 void PADHold(int n,uint8_t b) { held[n & 3] = b; }
 void PADSetKeys(int n) { layout = n; }
@@ -56,16 +65,18 @@ int PADGetKeys(void) { return layout; }
 const char *PADKeysName(int n) { return layouts[n].name; }
 void PADSetFour(int on) { isFour = on != 0; }
 int PADGetFour(void) { return isFour; }
-void PADSetGun(int on) { canGun = on != 0;isGun = false; }
-int PADGetGun(void) { return canGun; }
+void PADSetGun(int mode) { gunMode = mode;isGun = false; }
+int PADGetGun(void) { return gunMode; }
 bool KEEPINRAM(PADIsGunUsed)(void) { return isGun; }
 
 void PADAim(int x,int y,bool pulled) {
-    if (!canGun) return;
+    if (gunMode == PAD_GUN_NONE) return;
     if (pulled || x >= 0) isGun = true;
     aimX = x;aimY = y;isPulled = pulled;
 }
-void KEEPINRAM(PADCross)(int16_t *x,int16_t *y) { *x = isGun ? aimX : -1;*y = aimY; }
+void KEEPINRAM(PADCross)(int16_t *x,int16_t *y) {
+    *x = (isGun && (gunMode == PAD_GUN_CROSS || gunScore >= GUN_SURE)) ? aimX : -1;*y = aimY;
+}
 
 /**
  * @brief      A pad can't be pushed left and right, or up and down. A keyboard can.
@@ -92,8 +103,19 @@ static void _Load(void) {
     }
 }
 
+/**
+ * @brief      The pads are to be loaded again. Were the last reads of $4017 for a gun ? Once it is sure, it stays so until a reset.
+ */
+static void _Count(void) {
+    if (gunScore < GUN_SURE) {
+        if ((gunReads & 7) != 0) gunScore += GUN_SCORE; else if (gunReads != 0 && gunScore > 0) gunScore--;
+    }
+    gunReads = 0;
+}
+
 void PADWrite(uint8_t data) {
     if (isStrobe) _Load();
+    if (!isStrobe && (data & 1)) _Count();
     isStrobe = (data & 1) != 0;
     if (isStrobe) _Load();
 }
@@ -102,6 +124,7 @@ uint8_t PADRead(int port,uint32_t now) {
     if (isStrobe) _Load();
     uint8_t data = shifter[port] & 1;
     if (!isStrobe) shifter[port] = (shifter[port] >> 1) | 0x80000000;
+    if (port == 1 && ++gunReads == GUN_READS) { gunReads = 0;if (gunScore < GUN_SURE) gunScore += GUN_SCORE; }
     if (port == 1 && isGun) {
         MCHSyncPicture();
         const REGION *r = MCHRegion();

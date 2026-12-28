@@ -50,7 +50,7 @@ static const struct {
     { "edges",0,1,VIDGetEdges,VIDSetEdges },
     { "sprites",0,1,MCHGetUnlimited,MCHSetUnlimited },
     { "four",0,1,PADGetFour,PADSetFour },
-    { "gun",0,1,PADGetGun,PADSetGun },
+    { "gun",0,PAD_GUNS - 1,PADGetGun,PADSetGun },
     { "extra",0,1,AUDGetExtra,AUDSetExtra },
     { "keys",0,PAD_LAYOUTS - 1,PADGetKeys,PADSetKeys },
     { "volume",0,100,SETGetVolume,SETSetVolume }

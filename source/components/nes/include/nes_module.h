@@ -142,7 +142,8 @@ int PADGetKeys(void);
 const char *PADKeysName(int layout);
 void PADSetFour(int on);                                                            // The adapter for four players
 int PADGetFour(void);
-void PADSetGun(int on);                                                             // The light gun can be used, with the mouse
+enum { PAD_GUN_NONE,PAD_GUN_AUTO,PAD_GUN_CROSS,PAD_GUNS };                          // Not used, a cross if the game reads it, always a cross
+void PADSetGun(int mode);                                                           // The light gun can be used, with the mouse
 int PADGetGun(void);
 void PADAim(int x,int y,bool isPulled);                                             // The gun : a pixel, or x is -1. From control.py too
 bool PADIsGunUsed(void);                                                            // It has been, for this cartridge

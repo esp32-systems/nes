@@ -11,6 +11,7 @@
 
 ## What differs
 
+- **The light gun's cross** comes when a game reads the gun. Nintendo World Championships 1990 and English Word Blaster have no gun, but read the second port in the same way, so the cross is there once the mouse has moved. "Light gun" in the menu turns it off.
 - **The colours** are worked out from the signal that a real one makes. Every television showed them a little differently.
 - **The picture is clean.** A television blurred it, and coloured the edges. A few games used that for more colours.
 - **Its memory is empty when it is turned on.** A real one's isn't, and some games take their luck from it.

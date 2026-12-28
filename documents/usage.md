@@ -44,7 +44,7 @@ If there isn't one in, it shows a list to choose from. After that Print Screen o
 
 "Keys" in the menu changes the two players over, or turns the keys off. The first USB gamepad is player 1, and works as well as the keys. With "Players" at four, the third and fourth gamepads are the others.
 
-**The light gun is the mouse.** Move it and a cross appears, where the gun points. Any button is the trigger. Point off the picture for games that want you to shoot away from the screen.
+**The light gun is the mouse.** Move it in a game that uses a gun, and a cross appears where it points. It may only come once the game itself starts, after its menu. If it never does, set "Light gun" in the menu to "Always a cross". Any button is the trigger. Point off the picture for games that want you to shoot away from the screen.
 
 **In an arcade game (VS. System), Select puts a coin in.** Then Start.
 
