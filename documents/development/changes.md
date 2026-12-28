@@ -1,6 +1,6 @@
 # Changes
 
-## Not released yet
+## 28th December 2026 : version 1.2
 
 - **Games on the SD card are looked for in `/nes`**, not `/roms/nes`. Move yours, or it won't find them.
 - **The light gun's cross is only there in a game that reads the gun.** It came in every game, once the mouse had moved. If a game's doesn't appear, the menu's "Light gun" can be "Always a cross".
