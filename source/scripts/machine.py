@@ -20,6 +20,7 @@ from control import *
 NAME = "the NES"
 GREETING = "NESCONTROL"
 ROMS = "nes"
+ROM_DIRECTORY = "/nes"
 HAS = "try turbo sound network profile load joy"
 REGISTERS = [ "A","X","Y","S","P","PC" ]
 FLAGS = ("P","NV-BDIZC")

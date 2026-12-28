@@ -2,6 +2,7 @@
 
 ## Not released yet
 
+- **Games on the SD card are looked for in `/nes`**, not `/roms/nes`. Move yours, or it won't find them.
 - **The light gun's cross is only there in a game that reads the gun.** It came in every game, once the mouse had moved. If a game's doesn't appear, the menu's "Light gun" can be "Always a cross".
 - **The network code follows a page that has moved on the PC too**, as it does on the board. Nothing here opens pages yet.
 

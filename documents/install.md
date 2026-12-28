@@ -28,7 +28,7 @@ If you build it yourself, the file is `source/nes/build/board/p4/firmware.factor
 
 ### Adding games
 
-Put the board's SD card in your PC. Make a folder `roms` on it, and `nes` in that, and copy games (`.nes`, or `.zip` files with one in each) there. Put the card back in the board and restart it. It shows a list of them.
+Put the board's SD card in your PC. Make a folder `nes` on it, and copy games (`.nes`, or `.zip` files with one in each) there. Put the card back in the board and restart it. It shows a list of them.
 
 ### If it doesn't work
 
