@@ -3,6 +3,7 @@
 ## Since version 1.2
 
 - **Street Fighter II - The World Warrior and Poker III (Sachen) run.** The usual copies of both name the wrong kind of board, so one was black and the other's picture was scrambled. Poker III's patterns are also in another order in the file.
+- **A quick tap of Scroll Lock always stops it for the debugger**, and quick taps of the debugger's own keys work too. One that was let go before the debugger looked was missed.
 
 ## 28th December 2026 : version 1.2
 
