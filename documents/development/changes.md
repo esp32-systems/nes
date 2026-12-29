@@ -1,15 +1,13 @@
 # Changes
 
-## Since version 1.2
+## 29th December 2026 : version 1.2
 
 - **Street Fighter II - The World Warrior and Poker III (Sachen) run.** The usual copies of both name the wrong kind of board, so one was black and the other's picture was scrambled. Poker III's patterns are also in another order in the file.
 - **A quick tap of Scroll Lock always stops it for the debugger**, and quick taps of the debugger's own keys work too. One that was let go before the debugger looked was missed.
-
-## 28th December 2026 : version 1.2
-
 - **Games on the SD card are looked for in `/nes`**, not `/roms/nes`. Move yours, or it won't find them.
 - **The light gun's cross is only there in a game that reads the gun.** It came in every game, once the mouse had moved. If a game's doesn't appear, the menu's "Light gun" can be "Always a cross".
 - **The network code follows a page that has moved on the PC too**, as it does on the board. Nothing here opens pages yet.
+- **The lists of files show everything.** What can't be used here is grey, after the rest.
 
 ## 28th December 2026 : version 1.1
 
