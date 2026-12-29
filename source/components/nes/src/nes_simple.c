@@ -129,7 +129,8 @@ static void _Write150(uint16_t address,uint8_t data) {
     if ((address & 0xC101) != 0x4101) return;
     r[regs[0]] = data & 7;
     MAPPrg32(r[5] & 3);
-    if (cartridge.mapper == 150) MAPChr8(((r[4] & 1) << 2) | (r[6] & 3)); else MAPChr8((r[2] & 1) | ((r[4] & 1) << 1) | ((r[6] & 3) << 2));
+    if (cartridge.mapper == 150 && cartridge.submapper == 1) MAPChr8((r[4] & 1) | ((r[6] & 3) << 1)); // (The old copy of Poker III was read out in this order)
+    else if (cartridge.mapper == 150) MAPChr8(((r[4] & 1) << 2) | (r[6] & 3)); else MAPChr8((r[2] & 1) | ((r[4] & 1) << 1) | ((r[6] & 3) << 2));
     static const uint8_t names[4][4] = { { 0,0,0,1 },{ 0,0,1,1 },{ 0,1,0,1 },{ 1,1,1,1 } };
     for (int i = 0;i < 4;i++) MAPNames(i,names[(r[7] >> 1) & 3][i]);
 }

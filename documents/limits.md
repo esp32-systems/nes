@@ -20,4 +20,5 @@
 - MMC3 is Sharp's, the usual one. Some cartridges had NEC's, whose interrupts differ in one case. A NES 2.0 file can ask for it.
 - The loudness of the sound chips in cartridges, beside the NES's own, is about right.
 - A copy of Uchuusen Cosmo Carrier that was made for a copier (mapper 6) has the wrong stars.
+- The usual copy of Pikachu Y2K (mapper 254) shows nothing. It is a bad copy : 48K of its program is noise, and the game jumps into it.
 - It never damages a file : if one is cut off, what is missing is `FF`.

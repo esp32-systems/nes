@@ -109,6 +109,8 @@ static const struct { uint32_t check;uint8_t mapper,submapper,flags; } known[] =
     { 0xAA8AB039,2,0,SIDE },                        // Wayne Gretzky Hockey
     { 0xEDCF1B71,7,0,0 },                           // Solstice
     { 0xF20AE892,0,0,SIDE },                        // Track & Field
+    { 0x96CE586E,189,0,0 },                         // Street Fighter II - The World Warrior, which says 187
+    { 0x19C1ED51,150,1,SIDE },                      // Poker III, which says 243. Its patterns' banks are in another order in the file
     { 0,0,0,0 }
 };
 

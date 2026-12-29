@@ -1,5 +1,9 @@
 # Changes
 
+## Since version 1.2
+
+- **Street Fighter II - The World Warrior and Poker III (Sachen) run.** The usual copies of both name the wrong kind of board, so one was black and the other's picture was scrambled. Poker III's patterns are also in another order in the file.
+
 ## 28th December 2026 : version 1.2
 
 - **Games on the SD card are looked for in `/nes`**, not `/roms/nes`. Move yours, or it won't find them.
