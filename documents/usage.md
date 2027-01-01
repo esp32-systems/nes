@@ -28,7 +28,7 @@ It needs a C compiler, CMake and SDL3. `build/nes --help` lists the options.
 
 ## Starting a game
 
-A game is a `.nes` file, or a `.zip` with one in it : [roms.md](roms.md). On the board's SD card, put them in `/nes`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
+A game is a `.nes` file, or a `.zip` with one in it : [roms.md](roms.md). On the board's SD card, put them in `/software/nes`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
 
 If there isn't one in, it shows a list to choose from. After that Print Screen opens the menu, and "Cartridge" has the same list. A letter goes to the next name that starts with it. The game that was in is there again the next time.
 
@@ -60,7 +60,7 @@ If there isn't one in, it shows a list to choose from. After that Print Screen o
 
 ## The menu
 
-Arrow keys move and change, and Return chooses. What you choose is kept in `nes.cfg`, which is in `/nes` on the board.
+Arrow keys move and change, and Return chooses. What you choose is kept in `nes.cfg`, which is in `/software/nes` on the board.
 
 - **Television** : NTSC is America's and Japan's, 60 pictures a second. PAL is Europe's, 50. Dendy is the Russian copy's. "Automatic" is as the cartridge says, but few old files do : [roms.md](roms.md).
 - **Pixels** : square, as wide as a television's (they were wider than they were high), or all the display.

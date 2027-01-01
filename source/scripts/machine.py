@@ -20,14 +20,14 @@ from control import *
 NAME = "the NES"
 GREETING = "NESCONTROL"
 ROMS = "nes"
-ROM_DIRECTORY = "/nes"
+ROM_DIRECTORY = "/software/nes"
 HAS = "try turbo sound network profile load joy"
 REGISTERS = [ "A","X","Y","S","P","PC" ]
 FLAGS = ("P","NV-BDIZC")
 JOYSTICK = { "a":1,"b":2,"select":4,"start":8,"up":16,"down":32,"left":64,"right":128 }
 PLAYERS = { "1":"0","2":"1","3":"2","4":"3" }
 MEMORIES = { "ppu":("PEEKPPU",None,"the picture chip's 16K, as it sees it"),"oam":("PEEKOAM",None,"its 256 bytes of sprites") }
-START_DIRECTORY = "/nes"
+START_DIRECTORY = "/software/nes"
 REGIONS = [ "ntsc","pal","dendy","auto" ]
 
 @Command("cart [name | -]","what cartridge is in, and its mapper, or change it","media",(0,1))
