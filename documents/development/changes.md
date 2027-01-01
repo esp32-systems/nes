@@ -1,5 +1,11 @@
 # Changes
 
+## 1st January 2027 : version 1.3
+
+- **On the SD card, everything but the ROMs is in `/software/nes`**, which was `/nes`. Move yours, or it won't find them. That is the games, the disks, and the settings. The ROMs stay in `/systems/roms/nes`.
+- **On the PC, a file is started by its name by itself**, as the last thing on the line. `-start` is for one on the storage. `usage.md` has them.
+- The parts that the emulators have in common are in one place, https://github.com/esp32-systems/components, as `source/shared`. Nothing is different to use. A `git clone` needs `--recurse-submodules`, or the first `make` fetches it.
+
 ## 29th December 2026 : version 1.2
 
 - **Street Fighter II - The World Warrior and Poker III (Sachen) run.** The usual copies of both name the wrong kind of board, so one was black and the other's picture was scrambled. Poker III's patterns are also in another order in the file.
