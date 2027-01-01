@@ -66,7 +66,7 @@ endif()
 
 include_directories(${LIBDIR}/include)
 foreach(part common display usb keyboard hid sound storage network cpu2a03 ppu2c02 apu2a03 ym2413 archive nes control)
-    if (EXISTS ${LIBDIR}/${part})
+    if (EXISTS ${LIBDIR}/${part}/src)
         include_directories(${LIBDIR}/${part}/include)
     elseif (EXISTS ${SHARED_DIR}/${part})
         include_directories(${SHARED_DIR}/${part}/include)
@@ -124,8 +124,8 @@ file(GLOB_RECURSE SHARED_LIB
     "${LIBDIR}/nes/src/*.c"
     "${LIBDIR}/ppu2c02/src/*.c"
     "${LIBDIR}/apu2a03/src/*.c"
-    "${LIBDIR}/ym2413/src/*.c"
-    "${LIBDIR}/archive/src/*.c"
+    "${PARTS_DIR}/ym2413/src/*.c"
+    "${SHARED_DIR}/archive/src/*.c"
     "${LIBDIR}/control/src/*.c"
     "${LIBDIR}/cpu2a03/src/*.c"
     "${SHARED_DIR}/network/src/network.c")
